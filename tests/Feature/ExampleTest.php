@@ -2,15 +2,18 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
+    use RefreshDatabase;
+
     /**
-     * The home page sends visitors to the dashboard, which then requires a login.
+     * The public home page loads without a login.
      */
-    public function test_home_page_redirects_to_dashboard(): void
+    public function test_home_page_loads(): void
     {
-        $this->get('/')->assertRedirect('/dashboard');
+        $this->get('/')->assertOk();
     }
 }
