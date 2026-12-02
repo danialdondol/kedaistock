@@ -1,28 +1,18 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Add item') }}
-        </h2>
-    </x-slot>
+@extends('layouts.admin')
 
-    <div class="py-12">
-        <div class="max-w-2xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900">
-                    <form method="POST" action="{{ route('items.store') }}">
-                        @csrf
-                        @include('items._form', ['item' => $item])
+@section('title', 'Add item')
+@section('eyebrow', 'Inventory')
 
-                        <div class="flex items-center gap-4 mt-6">
-                            <button type="submit"
-                                    class="inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700">
-                                Save item
-                            </button>
-                            <a href="{{ route('items.index') }}" class="text-sm text-gray-600 hover:text-gray-900">Cancel</a>
-                        </div>
-                    </form>
-                </div>
+@section('content')
+    <div class="panel p-3 p-lg-4" style="max-width:760px">
+        <form method="POST" action="{{ route('items.store') }}">
+            @csrf
+            @include('items._form', ['item' => $item])
+
+            <div class="d-flex align-items-center gap-3 mt-4">
+                <button type="submit" class="btn btn-dark">Save item</button>
+                <a href="{{ route('items.index') }}" class="text-muted text-decoration-none small">Cancel</a>
             </div>
-        </div>
+        </form>
     </div>
-</x-app-layout>
+@endsection

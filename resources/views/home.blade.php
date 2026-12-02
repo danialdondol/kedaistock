@@ -105,36 +105,37 @@
                 <p class="text-muted mb-0">
                     Showing {{ $items->count() }} of {{ $total }} items, straight from the database.
                 </p>
+
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <a href="{{ route('home') }}"
+                       class="btn btn-sm rounded-pill {{ $selectedCategory ? 'btn-outline-dark' : 'btn-dark' }}">All</a>
+                    @foreach ($categories as $category)
+                        <a href="{{ route('home', ['category' => $category->id]) }}"
+                           class="btn btn-sm rounded-pill {{ (string) $selectedCategory === (string) $category->id ? 'btn-dark' : 'btn-outline-dark' }}">
+                            {{ $category->name }} <span class="opacity-75">({{ $category->items_count }})</span>
+                        </a>
+                    @endforeach
+                </div>
             </div>
             <a href="{{ route('login') }}" class="btn btn-dark px-4">Manage stock</a>
         </div>
 
         <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
             @forelse ($items as $item)
-                @php
-                    $badge = match ($item->status) {
-                        'expired' => 'bg-red-100 text-red-800',
-                        'expiring' => 'bg-amber-100 text-amber-800',
-                        'low' => 'bg-orange-100 text-orange-800',
-                        default => 'bg-green-100 text-green-800',
-                    };
-                    $label = match ($item->status) {
-                        'expired' => 'Expired',
-                        'expiring' => 'Expiring soon',
-                        'low' => 'Low stock',
-                        default => 'OK',
-                    };
-                @endphp
-
                 <div class="col">
                     <div class="card h-100 border-0 shadow-sm rounded-4 item-card">
                         <div class="card-body d-flex flex-column p-4">
                             <div class="d-flex justify-content-between align-items-start gap-2">
                                 <h3 class="h6 fw-bold mb-0">{{ $item->name }}</h3>
-                                <span class="badge rounded-pill {{ $badge }}">{{ $label }}</span>
+                                @include('partials.status-badge', ['item' => $item])
                             </div>
 
-                            <p class="text-muted small mb-3 mt-1">Measured in {{ $item->unit }}</p>
+                            <p class="text-muted small mb-3 mt-1">
+                                {{ $item->category?->name ?? 'Uncategorised' }}
+                                @if ($item->supplier)
+                                    · {{ $item->supplier->name }}
+                                @endif
+                            </p>
 
                             <div class="mt-auto d-flex justify-content-between align-items-end">
                                 <div>
@@ -154,7 +155,11 @@
             @empty
                 <div class="col-12">
                     <div class="alert alert-secondary mb-0">
-                        No stock yet. <a href="{{ route('login') }}" class="alert-link">Log in</a> and add the first item.
+                        @if ($selectedCategory)
+                            No items in this category. <a href="{{ route('home') }}" class="alert-link">View all items</a>.
+                        @else
+                            No stock yet. <a href="{{ route('login') }}" class="alert-link">Log in</a> and add the first item.
+                        @endif
                     </div>
                 </div>
             @endforelse

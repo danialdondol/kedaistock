@@ -11,6 +11,8 @@ class Item extends Model
 
     protected $fillable = [
         'name',
+        'category_id',
+        'supplier_id',
         'unit',
         'quantity',
         'low_stock_level',
@@ -22,6 +24,24 @@ class Item extends Model
         'quantity' => 'decimal:2',
         'low_stock_level' => 'decimal:2',
     ];
+
+    // The category this item belongs to
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    // The supplier this item is bought from
+    public function supplier()
+    {
+        return $this->belongsTo(Supplier::class);
+    }
+
+    // Every stock in/out record for this item
+    public function movements()
+    {
+        return $this->hasMany(StockMovement::class);
+    }
 
     // Work out the badge shown in the list: expired, expiring, low or ok
     public function getStatusAttribute(): string

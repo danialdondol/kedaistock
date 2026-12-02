@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Item;
+use App\Models\Supplier;
 use Illuminate\Http\Request;
 
 class ItemController extends Controller
@@ -10,9 +12,15 @@ class ItemController extends Controller
     // Show the stock list with a name search and status filter
     public function index(Request $request)
     {
-        $items = Item::query()
+        $items = Item::with(['category', 'supplier'])
             ->when($request->filled('q'), function ($query) use ($request) {
                 $query->where('name', 'like', '%'.$request->q.'%');
+            })
+            ->when($request->filled('category'), function ($query) use ($request) {
+                $query->where('category_id', $request->category);
+            })
+            ->when($request->filled('supplier'), function ($query) use ($request) {
+                $query->where('supplier_id', $request->supplier);
             })
             ->orderBy('name')
             ->get();
@@ -25,13 +33,21 @@ class ItemController extends Controller
             'items' => $items,
             'q' => $request->q,
             'status' => $request->status,
+            'category' => $request->category,
+            'supplier' => $request->supplier,
+            'categories' => Category::orderBy('name')->get(),
+            'suppliers' => Supplier::orderBy('name')->get(),
         ]);
     }
 
     // Show the form for adding a new item
     public function create()
     {
-        return view('items.create', ['item' => new Item()]);
+        return view('items.create', [
+            'item' => new Item(),
+            'categories' => Category::orderBy('name')->get(),
+            'suppliers' => Supplier::orderBy('name')->get(),
+        ]);
     }
 
     // Save a new item
@@ -45,7 +61,11 @@ class ItemController extends Controller
     // Show the form for editing an item
     public function edit(Item $item)
     {
-        return view('items.edit', ['item' => $item]);
+        return view('items.edit', [
+            'item' => $item,
+            'categories' => Category::orderBy('name')->get(),
+            'suppliers' => Supplier::orderBy('name')->get(),
+        ]);
     }
 
     // Save changes to an item
@@ -69,6 +89,8 @@ class ItemController extends Controller
     {
         return $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'category_id' => ['nullable', 'exists:categories,id'],
+            'supplier_id' => ['nullable', 'exists:suppliers,id'],
             'unit' => ['required', 'string', 'max:20'],
             'quantity' => ['required', 'numeric', 'min:0'],
             'low_stock_level' => ['required', 'numeric', 'min:0'],

@@ -1,41 +1,70 @@
-<div class="space-y-4">
-    <div>
-        <label for="name" class="block text-sm font-medium text-gray-700">Item name</label>
+@php
+    $unitValue = old('unit', $item->unit ?? 'pcs');
+@endphp
+
+<div class="row g-3">
+    <div class="col-12">
+        <label for="name" class="form-label">Item name</label>
         <input id="name" name="name" type="text" value="{{ old('name', $item->name) }}" required
-               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
-        @error('name') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+               class="form-control @error('name') is-invalid @enderror" placeholder="e.g. Whole milk">
+        @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div>
-            <label for="quantity" class="block text-sm font-medium text-gray-700">Quantity</label>
-            <input id="quantity" name="quantity" type="number" step="0.01" min="0"
-                   value="{{ old('quantity', $item->quantity) }}" required
-                   class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
-            @error('quantity') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
-        </div>
-
-        <div>
-            <label for="unit" class="block text-sm font-medium text-gray-700">Unit</label>
-            <input id="unit" name="unit" type="text" value="{{ old('unit', $item->unit ?? 'pcs') }}" required
-                   class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
-            @error('unit') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
-        </div>
-
-        <div>
-            <label for="low_stock_level" class="block text-sm font-medium text-gray-700">Low stock level</label>
-            <input id="low_stock_level" name="low_stock_level" type="number" step="0.01" min="0"
-                   value="{{ old('low_stock_level', $item->low_stock_level) }}" required
-                   class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
-            @error('low_stock_level') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
-        </div>
+    <div class="col-md-6">
+        <label for="category_id" class="form-label">Category</label>
+        <select id="category_id" name="category_id" class="form-select @error('category_id') is-invalid @enderror">
+            <option value="">Uncategorised</option>
+            @foreach ($categories as $category)
+                <option value="{{ $category->id }}" @selected((string) old('category_id', $item->category_id) === (string) $category->id)>
+                    {{ $category->name }}
+                </option>
+            @endforeach
+        </select>
+        @error('category_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
 
-    <div>
-        <label for="expiry_date" class="block text-sm font-medium text-gray-700">Expiry date <span class="text-gray-400">(optional)</span></label>
+    <div class="col-md-6">
+        <label for="supplier_id" class="form-label">Supplier</label>
+        <select id="supplier_id" name="supplier_id" class="form-select @error('supplier_id') is-invalid @enderror">
+            <option value="">No supplier</option>
+            @foreach ($suppliers as $supplier)
+                <option value="{{ $supplier->id }}" @selected((string) old('supplier_id', $item->supplier_id) === (string) $supplier->id)>
+                    {{ $supplier->name }}
+                </option>
+            @endforeach
+        </select>
+        @error('supplier_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    </div>
+
+    <div class="col-md-4">
+        <label for="quantity" class="form-label">Quantity</label>
+        <input id="quantity" name="quantity" type="number" step="0.01" min="0"
+               value="{{ old('quantity', $item->quantity) }}" required
+               class="form-control @error('quantity') is-invalid @enderror">
+        @error('quantity') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    </div>
+
+    <div class="col-md-4">
+        <label for="unit" class="form-label">Unit</label>
+        <input id="unit" name="unit" type="text" value="{{ $unitValue }}" required
+               class="form-control @error('unit') is-invalid @enderror" placeholder="kg, litre, pcs">
+        @error('unit') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    </div>
+
+    <div class="col-md-4">
+        <label for="low_stock_level" class="form-label">Low stock level</label>
+        <input id="low_stock_level" name="low_stock_level" type="number" step="0.01" min="0"
+               value="{{ old('low_stock_level', $item->low_stock_level) }}" required
+               class="form-control @error('low_stock_level') is-invalid @enderror">
+        @error('low_stock_level') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        <div class="form-text">Flag the item when quantity reaches this number.</div>
+    </div>
+
+    <div class="col-md-6">
+        <label for="expiry_date" class="form-label">Expiry date <span class="text-muted fw-normal">(optional)</span></label>
         <input id="expiry_date" name="expiry_date" type="date"
                value="{{ old('expiry_date', $item->expiry_date?->format('Y-m-d')) }}"
-               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
-        @error('expiry_date') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+               class="form-control @error('expiry_date') is-invalid @enderror">
+        @error('expiry_date') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
 </div>
