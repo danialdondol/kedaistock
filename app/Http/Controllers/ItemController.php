@@ -5,7 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Item;
 use App\Models\Supplier;
+use App\Services\ItemClassifier;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 
 class ItemController extends Controller
 {
@@ -50,10 +55,12 @@ class ItemController extends Controller
         ]);
     }
 
-    // Save a new item
+    // Save a new item, storing the photo if one was uploaded
     public function store(Request $request)
     {
-        Item::create($this->validated($request));
+        $data = $this->validated($request);
+
+        Item::create($this->withImage($request, $data));
 
         return redirect()->route('items.index')->with('success', 'Item added.');
     }
@@ -68,20 +75,55 @@ class ItemController extends Controller
         ]);
     }
 
-    // Save changes to an item
+    // Save changes to an item, replacing the photo if a new one was uploaded
     public function update(Request $request, Item $item)
     {
-        $item->update($this->validated($request));
+        $data = $this->validated($request);
+
+        if (array_key_exists('image', $data) && $request->hasFile('image') && $item->image_path) {
+            Storage::disk('public')->delete($item->image_path);
+        }
+
+        $item->update($this->withImage($request, $data));
 
         return redirect()->route('items.index')->with('success', 'Item updated.');
     }
 
-    // Delete an item
+    // Delete an item and its photo
     public function destroy(Item $item)
     {
+        if ($item->image_path) {
+            Storage::disk('public')->delete($item->image_path);
+        }
+
         $item->delete();
 
         return redirect()->route('items.index')->with('success', 'Item deleted.');
+    }
+
+    // Ask the AI classifier to read an uploaded photo; nothing is saved here
+    public function classify(Request $request): JsonResponse
+    {
+        $request->validate([
+            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+        ]);
+
+        $categoryNames = Category::orderBy('name')->pluck('name')->all();
+
+        // Resolve at call time so tests can swap the driver through config
+        $classifier = app(ItemClassifier::class);
+
+        try {
+            $result = $classifier->classify($request->file('image'), $categoryNames);
+        } catch (RuntimeException $e) {
+            Log::error('Item classification failed', ['error' => $e->getMessage()]);
+
+            return response()->json([
+                'message' => 'Sorry, the photo could not be analysed right now. You can still fill the form by hand.',
+            ], 422);
+        }
+
+        return response()->json($result);
     }
 
     // Shared validation for add and edit
@@ -91,10 +133,24 @@ class ItemController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'category_id' => ['nullable', 'exists:categories,id'],
             'supplier_id' => ['nullable', 'exists:suppliers,id'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'unit' => ['required', 'string', 'max:20'],
             'quantity' => ['required', 'numeric', 'min:0'],
             'low_stock_level' => ['required', 'numeric', 'min:0'],
             'expiry_date' => ['nullable', 'date'],
         ]);
+    }
+
+    // Move an uploaded photo into storage and add its path to the data
+    private function withImage(Request $request, array $data): array
+    {
+        unset($data['image']);
+
+        if ($request->hasFile('image')) {
+            $data['image_path'] = $request->file('image')->store('items', 'public');
+        }
+
+        return $data;
     }
 }

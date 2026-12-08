@@ -5,7 +5,7 @@
 
 @section('content')
     <div class="panel p-3 p-lg-4" style="max-width:760px">
-        <form method="POST" action="{{ route('items.update', $item) }}">
+        <form method="POST" action="{{ route('items.update', $item) }}" enctype="multipart/form-data">
             @csrf
             @method('PUT')
             @include('items._form', ['item' => $item])

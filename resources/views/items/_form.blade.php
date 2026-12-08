@@ -6,13 +6,15 @@
     <div class="col-12">
         <label for="name" class="form-label">Item name</label>
         <input id="name" name="name" type="text" value="{{ old('name', $item->name) }}" required
-               class="form-control @error('name') is-invalid @enderror" placeholder="e.g. Whole milk">
+               class="form-control @error('name') is-invalid @enderror" placeholder="e.g. Whole milk"
+               data-ai-field="name">
         @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
 
     <div class="col-md-6">
         <label for="category_id" class="form-label">Category</label>
-        <select id="category_id" name="category_id" class="form-select @error('category_id') is-invalid @enderror">
+        <select id="category_id" name="category_id" class="form-select @error('category_id') is-invalid @enderror"
+                data-ai-field="category_id">
             <option value="">Uncategorised</option>
             @foreach ($categories as $category)
                 <option value="{{ $category->id }}" @selected((string) old('category_id', $item->category_id) === (string) $category->id)>
@@ -20,6 +22,7 @@
                 </option>
             @endforeach
         </select>
+        <div class="form-text d-none" data-ai-category-hint></div>
         @error('category_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
 
@@ -46,8 +49,13 @@
 
     <div class="col-md-4">
         <label for="unit" class="form-label">Unit</label>
-        <input id="unit" name="unit" type="text" value="{{ $unitValue }}" required
-               class="form-control @error('unit') is-invalid @enderror" placeholder="kg, litre, pcs">
+        <input id="unit" name="unit" type="text" value="{{ $unitValue }}" required list="unit-options"
+               class="form-control @error('unit') is-invalid @enderror" placeholder="kg, litre, pcs"
+               data-ai-field="unit">
+        <datalist id="unit-options">
+            <option value="kg"><option value="g"><option value="litre"><option value="ml">
+            <option value="bottle"><option value="pcs"><option value="pack">
+        </datalist>
         @error('unit') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
 
@@ -64,7 +72,29 @@
         <label for="expiry_date" class="form-label">Expiry date <span class="text-muted fw-normal">(optional)</span></label>
         <input id="expiry_date" name="expiry_date" type="date"
                value="{{ old('expiry_date', $item->expiry_date?->format('Y-m-d')) }}"
-               class="form-control @error('expiry_date') is-invalid @enderror">
+               class="form-control @error('expiry_date') is-invalid @enderror"
+               data-ai-field="expiry_date">
         @error('expiry_date') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    </div>
+
+    <div class="col-12">
+        <label for="notes" class="form-label">Notes <span class="text-muted fw-normal">(optional)</span></label>
+        <textarea id="notes" name="notes" rows="2" maxlength="1000"
+                  class="form-control @error('notes') is-invalid @enderror"
+                  placeholder="Brand, size, anything staff should know">{{ old('notes', $item->notes) }}</textarea>
+        @error('notes') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    </div>
+
+    <div class="col-md-6">
+        <label for="image" class="form-label">Photo <span class="text-muted fw-normal">(optional)</span></label>
+        <input id="image" name="image" type="file" accept="image/*"
+               class="form-control @error('image') is-invalid @enderror">
+        @error('image') <div class="invalid-feedback">{{ $message }}</div> @enderror
+
+        @if ($item->image_path)
+            <img src="{{ asset('storage/'.$item->image_path) }}" alt="{{ $item->name }}"
+                 class="mt-2 rounded border" style="max-height:120px">
+            <div class="form-text">Uploading a new photo replaces this one.</div>
+        @endif
     </div>
 </div>

@@ -14,6 +14,13 @@ return [
     |
     */
 
+    'ai_classifier' => [
+        'driver' => env('AI_CLASSIFIER_DRIVER', 'fake'),
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('ANTHROPIC_MODEL', 'claude-haiku-5-5'),
+        'timeout' => (int) env('AI_CLASSIFIER_TIMEOUT', 20),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

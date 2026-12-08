@@ -15,6 +15,8 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
+    Route::post('items/classify', [ItemController::class, 'classify'])->middleware('throttle:10,1')->name('items.classify');
+
     Route::resource('items', ItemController::class)->except('show');
     Route::resource('categories', CategoryController::class)->except('show');
     Route::resource('suppliers', SupplierController::class)->except('show');
