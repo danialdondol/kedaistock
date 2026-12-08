@@ -14,4 +14,10 @@ class Supplier extends Model
     {
         return $this->hasMany(Item::class);
     }
+
+    // Purchase orders sent to this supplier
+    public function purchaseOrders(): HasMany
+    {
+        return $this->hasMany(PurchaseOrder::class);
+    }
 }

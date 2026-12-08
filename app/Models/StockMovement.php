@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class StockMovement extends Model
 {
-    protected $fillable = ['item_id', 'user_id', 'type', 'quantity', 'note'];
+    protected $fillable = ['item_id', 'user_id', 'type', 'quantity', 'note', 'purchase_order_id'];
 
     protected $casts = ['quantity' => 'decimal:2'];
 
@@ -21,6 +21,12 @@ class StockMovement extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    // The purchase order that delivered this movement, if any
+    public function purchaseOrder(): BelongsTo
+    {
+        return $this->belongsTo(PurchaseOrder::class);
     }
 
     // Narrow the list by the item filter

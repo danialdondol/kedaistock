@@ -17,6 +17,8 @@ class Item extends Model
         'quantity',
         'low_stock_level',
         'expiry_date',
+        'image_path',
+        'notes',
     ];
 
     protected $casts = [
@@ -41,6 +43,25 @@ class Item extends Model
     public function movements()
     {
         return $this->hasMany(StockMovement::class);
+    }
+
+    // Lines on purchase orders that include this item
+    public function purchaseOrderLines()
+    {
+        return $this->hasMany(PurchaseOrderItem::class);
+    }
+
+    // Items that should be reordered: at or below the low level, or expired
+    // Uses quantity directly – the status accessor hides "low" behind "expiring"
+    public function scopeNeedsReorder($query)
+    {
+        return $query->where(function ($query) {
+            $query->whereColumn('quantity', '<=', 'low_stock_level')
+                ->orWhere(function ($query) {
+                    $query->whereNotNull('expiry_date')
+                        ->whereDate('expiry_date', '<', today());
+                });
+        });
     }
 
     // Work out the badge shown in the list: expired, expiring, low or ok

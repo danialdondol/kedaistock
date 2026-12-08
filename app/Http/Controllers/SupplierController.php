@@ -46,6 +46,12 @@ class SupplierController extends Controller
     // Delete a supplier; its items stay and keep no supplier
     public function destroy(Supplier $supplier)
     {
+        // Suppliers with purchase orders are kept so old orders still make sense
+        if ($supplier->purchaseOrders()->exists()) {
+            return redirect()->route('suppliers.index')
+                ->with('error', 'This supplier has purchase orders, so it cannot be deleted.');
+        }
+
         $supplier->delete();
 
         return redirect()->route('suppliers.index')->with('success', 'Supplier deleted. Its items now have no supplier.');

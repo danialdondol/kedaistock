@@ -69,6 +69,11 @@
                 <a class="nav-link @if (request()->routeIs('stock.*')) active @endif" href="{{ route('stock.index') }}">
                     <i class="bi bi-arrow-left-right me-2"></i> Stock log
                 </a>
+                @if (Route::has('purchase-orders.index'))
+                    <a class="nav-link @if (request()->routeIs('purchase-orders.*')) active @endif" href="{{ route('purchase-orders.index') }}">
+                        <i class="bi bi-receipt me-2"></i> Purchase orders
+                    </a>
+                @endif
             </nav>
 
             <div class="mt-auto pt-4">
@@ -124,6 +129,13 @@
             @if (session('success'))
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
                     <i class="bi bi-check-circle me-1"></i> {{ session('success') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            @endif
+
+            @if (session('error'))
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-circle me-1"></i> {{ session('error') }}
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
             @endif

@@ -94,7 +94,15 @@
                             @forelse ($movements as $movement)
                                 <tr>
                                     <td class="small text-muted">{{ $movement->created_at->format('d M, H:i') }}</td>
-                                    <td class="small fw-semibold">{{ $movement->item?->name ?? 'Deleted item' }}</td>
+                                    <td class="small fw-semibold">
+                                        {{ $movement->item?->name ?? 'Deleted item' }}
+                                        @if ($movement->purchase_order_id)
+                                            <a href="{{ route('purchase-orders.show', $movement->purchase_order_id) }}"
+                                               class="d-block text-decoration-none" style="font-size:.72rem">
+                                                {{ $movement->purchaseOrder?->po_number ?? 'View PO' }} →
+                                            </a>
+                                        @endif
+                                    </td>
                                     <td>
                                         @if ($movement->type === 'in')
                                             <span class="badge rounded-pill" style="background:#dcfce7;color:#166534">Stock in</span>

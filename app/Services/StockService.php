@@ -35,6 +35,7 @@ class StockService
                 'type' => $data['type'],
                 'quantity' => $quantity,
                 'note' => $data['note'] ?? null,
+                'purchase_order_id' => $data['purchase_order_id'] ?? null,
             ]);
         });
     }

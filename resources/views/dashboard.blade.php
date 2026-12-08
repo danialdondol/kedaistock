@@ -13,6 +13,13 @@
             <a href="{{ route('stock.index') }}" class="btn btn-outline-dark btn-sm">
                 <i class="bi bi-arrow-left-right me-1"></i> Record movement
             </a>
+            <form method="POST" action="{{ route('purchase-orders.generate') }}" class="d-inline"
+                  onsubmit="return confirm('Create draft purchase orders from the items that need reordering?')">
+                @csrf
+                <button type="submit" class="btn btn-outline-dark btn-sm">
+                    <i class="bi bi-magic me-1"></i> Generate purchase orders
+                </button>
+            </form>
         </div>
     </div>
 
