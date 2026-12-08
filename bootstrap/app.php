@@ -14,6 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Behind the Cloudflare tunnel, trust its X-Forwarded-* headers
         $middleware->trustProxies(at: '*');
+
+        // The dev server on port 8000 is used when exposing the app through a tunnel
+        $middleware->trustHosts(at: ['127.0.0.1:8000']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
