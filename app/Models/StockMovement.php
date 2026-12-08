@@ -22,4 +22,12 @@ class StockMovement extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    // Narrow the list by the item filter
+    public function scopeFilter($query, array $filters)
+    {
+        $query->when(filled($filters['item'] ?? null), function ($query) use ($filters) {
+            $query->where('item_id', $filters['item']);
+        });
+    }
 }
